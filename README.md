@@ -2,6 +2,34 @@
 
 TTY Shells is a collection of five standalone Go programs that connect a Unix terminal to a TCP stream. Four start Bash inside a pseudoterminal (PTY), which lets Bash and its child processes interact with a terminal. The fifth, `ttyrecibe`, forwards keystrokes and displays the output of a single incoming connection.
 
+## Quick start
+
+Open two terminals on the same Mac or Linux machine. You need Go 1.24.1 or newer and Bash. The receiver listens on all network interfaces on TCP port 1234, so use an isolated machine for this example.
+
+**1. Start the receiver in Terminal 1.** Run this command from the repository root.
+
+```sh
+go run ttyrecibe.go
+```
+
+Leave it running. A blank terminal is expected while it waits for the first connection.
+
+**2. Send a message from Terminal 2.** Run this command from any directory.
+
+```sh
+bash -c 'printf "Hello from Terminal 2\r\n" > /dev/tcp/127.0.0.1/1234'
+```
+
+**3. Look at Terminal 1.** It prints the following line.
+
+```text
+Hello from Terminal 2
+```
+
+Both terminals return to their prompts. The sender closes its connection after writing the line, and the receiver exits when it reaches the end of the stream. To repeat, start the receiver again before sending another message.
+
+If Terminal 2 reports `Connection refused`, check Terminal 1. If the Go command returned to the prompt immediately, another process may already be using port 1234.
+
 ## Programs
 
 | Program | Connection | Behavior |
